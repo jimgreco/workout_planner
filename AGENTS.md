@@ -218,7 +218,7 @@ host verifies live Compose labels/config hashes, swaps only `workout_api` and
 `workout` (image plus `GIT_COMMIT`/`BUILD_TIME`/`APP_VERSION`), health-checks the
 exact build and rolls back on failure. Nothing is built or rsynced on EC2, and
 shared `.env`/overrides are never rewritten. When bumping the version, update
-`package.json` and the three `1.4.0`-style values in `server.json` together (CI
+`package.json` and the three `1.5.0`-style values in `server.json` together (CI
 checks they match). The iOS upload uses `release-tools/ios/{prepare,upload,cleanup}`
 with `.github/scripts/release-policy.json`.
 
