@@ -81,7 +81,7 @@ needed to perform the movement must still be confirmed in the inventory.
 }
 ```
 
-All 65 preloaded exercises have mappings, with empty selections for bodyweight
+All 59 preloaded exercises have mappings, with empty selections for bodyweight
 movements such as Plank. Existing exercises with a preloaded name and muscle group receive the same
 mappings when loaded; their notes and other fields remain intact. Explicit user selections, including `[]`, take precedence.
 An empty selection by itself does not prove a movement is bodyweight-only.

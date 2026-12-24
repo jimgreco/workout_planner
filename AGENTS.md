@@ -94,7 +94,7 @@ DynamoDB keys:
 
 ```text
 PK = USER#<providerSub>
-SK = EQUIPMENT#<id> | GYM#<id> | EXERCISE#<id> | TEMPLATE#<id> | LOG#<id> | SETTINGS | FEEDBACK#...
+SK = EQUIPMENT#<id> | GYM#<id> | EXERCISE#<id> | TEMPLATE#<id> | PROGRAM#<id> | LOG#<id> | SETTINGS | FEEDBACK#...
 ```
 
 ## Common Commands

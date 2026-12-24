@@ -27,6 +27,7 @@ The exported JSON object may contain:
   "logs": [],
   "programs": [],
   "gyms": [],
+  "equipment": [],
   "settings": { "defaultSets": 4, "defaultReps": 8 },
   "feedback": []
 }
@@ -43,16 +44,17 @@ Imports are validated with the same resource validators used by normal writes:
   `personalBest` (`weight`, optional `reps`, optional `date`).
 - Templates/routines: `id`, `name`, optional `description`, and
   `exerciseItems`. Exercise item `weightType` may be `weight`, `double`,
-  `bar_double`, or `none`.
+  `bar_double`, `smith_double`, or `none`.
 - Workout logs: `id`, `name`, `date`, `exerciseItems`, `status`, and optional
   notes/timing/PB fields. Exercise item `weightType` may be `weight`,
-  `double`, `bar_double`, or `none`. Status must be `planning`, `active`,
+  `double`, `bar_double`, `smith_double`, or `none`. Status must be `planning`, `active`,
   `finished`, or `skipped`.
 - Programs: `id`, `name`, ordered repeating-cycle `schedule`, required
   `startDate`, optional `insertedRestDays`, optional `description`, `active`,
   structured `progression`, structured `deload`, and freeform
   `progressionRule`.
-- Settings: `defaultSets` and `defaultReps`.
+- Settings: `defaultSets`, `defaultReps`, `defaultRestTargetSeconds`, and
+  `advancedMode`.
 
 Unknown top-level import keys and unknown resource fields are rejected. The
 `exportedAt` field is accepted for provenance but is not written as account
