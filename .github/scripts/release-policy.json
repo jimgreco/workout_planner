@@ -41,7 +41,7 @@
       "push": null
     }
   },
-  "marketingVersion": "1.4",
+  "marketingVersion": "1.5",
   "apiOrigin": "https://repmixburn.com/api",
   "mainInfoPlist": {
     "API_BASE_URL": "{apiOrigin}",
