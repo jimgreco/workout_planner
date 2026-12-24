@@ -15,13 +15,12 @@ Finishing commits the choice. Existing eligible history works without a migratio
 
 An unchanged routine remembers the equipment override from its latest eligible
 finished occurrence of that exercise, including an explicit **Unspecified**.
-The original saved prescription must match the current routine's setup ID,
-baseline and technique note. When the routine has an `updatedAt` timestamp, it
-must be valid and no later than that workout's valid start time. A later edit,
-missing prescription, different routine or changed comparison context keeps the
-routine's explicit constraint. Legacy routines without an edit timestamp still
-require matching prescription provenance. A technique-only change on the same
-equipment cannot override an explicitly prescribed technique baseline.
+The original saved prescription must match the current routine's setup ID
+and baseline. The routine's `updatedAt` timestamp is not compared, so edits to
+other exercises, sets or note wording keep the override; a reworded note shows
+the routine's current note. A missing prescription, different routine or changed
+setup/baseline keeps the routine's explicit constraint. A technique-only change
+on the same equipment cannot override an explicitly prescribed technique baseline.
 
 This uses existing finished logs and prescription snapshots; no additional
 preference record, migration or historical rewrite is needed. Both routine launch
