@@ -115,7 +115,7 @@ jobs:
           PY
 
   # The app has no XCTest target. This runs every check in ios/Tests against the
-  # app's real source and builds the app with its Live Activity. No secrets.
+  # app's real source and builds the app with its Live Activity. It needs no credentials.
   ios-tests:
     needs: changes
     # Runs unless detection said it is safe to skip, so a failed detection never skips.
