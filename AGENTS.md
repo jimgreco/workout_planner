@@ -154,6 +154,9 @@ side mode and raw load; preserve targets and item/setup identity. The destinatio
 stays unrecorded, with no copied RIR/RPE/rest evidence. Repeated taps do not advance
 or complete it. Pause blocks this action; history and routine editing omit it.
 Native regression: compile `Models.swift` with `ios/Tests/RepeatLastSetCheck.swift`.
+`ios/Tests/run.sh` runs all of these native checks, as CI does on pull
+requests that can affect the iPhone app (`ios-tests` in `verify.yml`, which also
+builds the app); releases from `main` do not wait for it. A new `*Check.swift` file is included by itself.
 
 Finishing an active workout reviews unrecorded working sets before saving. The
 web `unfinishedWorkoutSets` and native equivalent preserve original set numbers,

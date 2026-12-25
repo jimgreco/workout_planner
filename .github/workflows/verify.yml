@@ -9,7 +9,35 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  # The iOS tests run only on pull requests that can affect the iPhone app.
+  # Unlike the other apps, runs on main skip them, so that a release never waits
+  # for a GitHub Mac: what is on main passed them in its pull request.
+  changes:
+    name: Detect iOS changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ios: ${{ steps.detect.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Compare with the base branch
+        id: detect
+        env:
+          NOT_IOS: '^(backend/|src/|public/|docs/|deploy/|scripts/|artifacts/|\.claude/|Dockerfile$|\.dockerignore$|\.env\.example$|eslint\.config\.js$|vite\.config\.js$|index\.html$|nginx\.conf$|package(-lock)?\.json$|[^/]+\.md$)'
+        run: |
+          set -euo pipefail
+          ios=false
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            ios=true
+            changed=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            may_affect_ios=$(grep -vE "$NOT_IOS" <<<"$changed") || test $? -eq 1
+            if [ -n "$changed" ] && [ -z "$may_affect_ios" ]; then ios=false; fi
+          fi
+          echo "ios=$ios" >> "$GITHUB_OUTPUT"
+
+  web-backend:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -85,3 +113,112 @@ jobs:
               raise SystemExit('::error::server.json ' + ', '.join(wrong) + ' must equal package.json version ' + version)
           print('server.json release version matches package.json:', version)
           PY
+
+  # The app has no XCTest target. This runs every check in ios/Tests against the
+  # app's real source and builds the app with its Live Activity. No secrets.
+  ios-tests:
+    needs: changes
+    # Runs unless detection said it is safe to skip, so a failed detection never skips.
+    if: ${{ !cancelled() && needs.changes.outputs.ios != 'false' }}
+    runs-on: xcode-27
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v5
+    - name: Select Xcode 27
+      run: |
+        set -euo pipefail
+        # The image's default is its newest released Xcode, never a beta.
+        sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+        xcodebuild -version | grep '^Xcode 27'
+    - name: Prepare iOS simulator
+      id: simulator
+      run: |
+        set -euo pipefail
+
+        simulator_sdk_version=$(xcrun --sdk iphonesimulator --show-sdk-version)
+        echo "iPhoneSimulator SDK version: $simulator_sdk_version"
+        if ! xcrun simctl list runtimes | grep -q "iOS $simulator_sdk_version"; then
+          echo "Matching iOS simulator runtime is missing; downloading iOS platform."
+          sudo xcodebuild -downloadPlatform iOS
+        fi
+        export SIMULATOR_SDK_VERSION="$simulator_sdk_version"
+
+        runtime=$(xcrun simctl list runtimes --json | ruby -rjson -e '
+          def version_key(value)
+            value.to_s.scan(/\d+/).map(&:to_i)
+          end
+
+          runtimes = JSON.parse(STDIN.read).fetch("runtimes").select do |candidate|
+            # Some releases, such as iOS 27.1, run only on the iPhone Duo.
+            candidate["isAvailable"] && candidate["platform"] == "iOS" &&
+              candidate["supportedDeviceTypes"].to_a.any? { |type| type["identifier"].to_s.end_with?(".iPhone-17") } &&
+              (version_key(candidate["version"]).first(2) <=> version_key(ENV.fetch("SIMULATOR_SDK_VERSION")).first(2)) <= 0
+          end
+          matching = runtimes.select do |candidate|
+            candidate["version"].to_s == ENV.fetch("SIMULATOR_SDK_VERSION")
+          end
+          selected = matching.max_by { |candidate| version_key(candidate["version"]) }
+          selected ||= runtimes.max_by { |candidate| version_key(candidate["version"]) }
+          abort("No available iOS simulator runtime found") unless selected
+          puts selected.fetch("identifier")
+        ')
+
+        device_type=$(xcrun simctl list devicetypes --json | ruby -rjson -e '
+          types = JSON.parse(STDIN.read).fetch("devicetypes").select do |candidate|
+            candidate["name"].to_s.include?("iPhone")
+          end
+          preferred = [
+            "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+            "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+            "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro",
+            "com.apple.CoreSimulator.SimDeviceType.iPhone-16",
+            "com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro",
+            "com.apple.CoreSimulator.SimDeviceType.iPhone-15"
+          ]
+          selected = preferred.map do |identifier|
+            types.find { |candidate| candidate["identifier"] == identifier }
+          end.compact.first
+          selected ||= types.reverse.find { |candidate| candidate["name"].to_s.include?("Pro") }
+          selected ||= types.last
+          abort("No iPhone simulator device type found") unless selected
+          puts selected.fetch("identifier")
+        ')
+
+        udid=$(xcrun simctl create "Rep Mix Burn CI" "$device_type" "$runtime")
+        # Left shut down until the builds are done. On the xcode-27 image a running
+        # simulator slows them until they time out (actions/runner-images#15553).
+        echo "udid=$udid" >> "$GITHUB_OUTPUT"
+    - name: Run app checks
+      run: ios/Tests/run.sh
+    - name: Build the app for the simulator
+      run: |
+        set -euo pipefail
+        xcodebuild \
+          -project ios/WorkoutPlanner.xcodeproj \
+          -scheme WorkoutPlanner \
+          -configuration Debug \
+          -destination 'generic/platform=iOS Simulator' \
+          CODE_SIGNING_ALLOWED=NO \
+          build
+    - name: Run the Live Activity check in the simulator
+      timeout-minutes: 12
+      run: ios/Tests/run.sh '${{ steps.simulator.outputs.udid }}'
+
+  # The required check on main: the web, backend and iPhone jobs together.
+  test:
+    if: always()
+    needs: [changes, web-backend, ios-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all validation jobs
+        env:
+          WEB_BACKEND_RESULT: ${{ needs.web-backend.result }}
+          IOS_RESULT: ${{ needs.ios-tests.result }}
+          IOS_NEEDED: ${{ needs.changes.outputs.ios }}
+        run: |
+          set -euo pipefail
+          if [ "$IOS_NEEDED" = false ] && [ "$IOS_RESULT" = skipped ]; then IOS_RESULT=success; fi
+          test "$WEB_BACKEND_RESULT" = success && test "$IOS_RESULT" = success
