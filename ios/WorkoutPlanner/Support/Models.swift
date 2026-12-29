@@ -1559,13 +1559,6 @@ enum DateHelpers {
         return formatter
     }()
 
-    static let displayDay: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .none
-        return formatter
-    }()
-
     static func todayString() -> String {
         apiDay.string(from: Date())
     }
@@ -1660,13 +1653,6 @@ enum ProgramCyclePlanner {
         return current
     }
 
-    static func scheduleTitle(for item: ProgramScheduleItem, templates: [WorkoutTemplate]) -> String {
-        guard let templateId = item.templateId?.trimmingCharacters(in: .whitespacesAndNewlines), !templateId.isEmpty else {
-            return "Rest"
-        }
-        return templates.first(where: { $0.id == templateId })?.name ?? "Missing routine"
-    }
-
     static func cycleDayLabel(index: Int) -> String {
         "Day \(index + 1)"
     }
@@ -1717,20 +1703,6 @@ enum ProgramCyclePlanner {
         var next = schedule
         next.swapAt(sourceIndex, targetIndex)
         return next
-    }
-
-    static func moveScheduleDay(_ schedule: [ProgramScheduleItem], from sourceIndex: Int, to targetIndex: Int) -> [ProgramScheduleItem] {
-        guard schedule.indices.contains(sourceIndex), schedule.indices.contains(targetIndex), sourceIndex != targetIndex else {
-            return schedule
-        }
-        var next = schedule
-        let moved = next.remove(at: sourceIndex)
-        next.insert(moved, at: targetIndex)
-        return next
-    }
-
-    static func removeScheduleDay(_ schedule: [ProgramScheduleItem], dayId: String) -> [ProgramScheduleItem] {
-        schedule.filter { $0.id != dayId }
     }
 
     static func insertRestDay(_ program: TrainingProgram, dayKey: String) -> TrainingProgram {

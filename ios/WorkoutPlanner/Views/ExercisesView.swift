@@ -1,19 +1,5 @@
 import SwiftUI
 
-struct ExercisesView: View {
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                ExerciseLibrarySection(showHeader: false)
-                    .padding(16)
-                    .padding(.bottom, 96)
-            }
-                .navigationTitle("Exercises")
-                .navigationBarTitleDisplayMode(.inline)
-        }
-    }
-}
-
 struct ExerciseLibrarySection: View {
     @EnvironmentObject private var store: WorkoutStore
     @State private var search = ""

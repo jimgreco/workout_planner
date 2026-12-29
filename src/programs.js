@@ -118,29 +118,6 @@ export function replaceProgramScheduleItem(schedule, itemId, patch) {
   ));
 }
 
-export function removeProgramScheduleItem(schedule, itemId) {
-  return normalizeProgramSchedule(schedule).filter((item) => item.id !== itemId);
-}
-
-export function insertProgramRestDay(program, dayKey) {
-  const normalized = normalizeProgram(program);
-  if (!parseLocalDate(dayKey)) return normalized;
-  const nextRestDays = normalizeInsertedRestDays([...normalized.insertedRestDays, dayKey]);
-  return {
-    ...normalized,
-    insertedRestDays: nextRestDays,
-  };
-}
-
-export function removeProgramRestDay(program, dayKey) {
-  const normalized = normalizeProgram(program);
-  if (!parseLocalDate(dayKey)) return normalized;
-  return {
-    ...normalized,
-    insertedRestDays: normalized.insertedRestDays.filter((value) => value !== dayKey),
-  };
-}
-
 export function shiftedDay(dayKey, offset) {
   const date = parseLocalDate(dayKey);
   if (!date) return '';

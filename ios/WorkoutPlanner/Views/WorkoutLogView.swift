@@ -1124,17 +1124,6 @@ struct WorkoutLogView: View {
         return nil
     }
 
-    private func programWorkoutHandled(template: WorkoutTemplate, date: Date) -> Bool {
-        let day = DateHelpers.dayString(from: date)
-        let templateName = template.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return store.logs.contains { log in
-            log.date == day
-                && (log.status == "finished" || log.status == "skipped")
-                && log.name.trimmingCharacters(in: .whitespacesAndNewlines)
-                    .caseInsensitiveCompare(templateName) == .orderedSame
-        }
-    }
-
     private func displayProgramDate(_ date: Date) -> String {
         ProgramCyclePlanner.displayDate(date)
     }
@@ -2749,20 +2738,6 @@ private struct WorkoutLiveActivityCard: View {
         .buttonStyle(.plain)
     }
 
-    private func weightTypeMenu(_ context: WorkoutLiveSetContext, height: CGFloat = livePrimaryTileHeight, reservesCaptionSpace: Bool = false) -> some View {
-        Menu {
-            ForEach(liveWeightTypeOptions, id: \.value) { option in
-                Button(option.label) {
-                    updateWeightType(option.value, for: context)
-                    onChanged()
-                }
-            }
-        } label: {
-            WorkoutLiveMenuMetric(title: "Load", value: weightTypeLabel(context.item.weightType), height: height, reservesCaptionSpace: reservesCaptionSpace)
-        }
-        .buttonStyle(.plain)
-    }
-
     private func abbreviatedWeightTypeLabel(_ weightType: String?) -> String {
         switch weightType ?? "weight" {
         case "double": return "2x"
@@ -2854,13 +2829,6 @@ private struct WorkoutLiveActivityCard: View {
         return repsPlaceholderLabel(cleaned(set.placeholderReps))
     }
 
-    private func sideRepsLabel(for set: WorkoutSet, left: Bool) -> String? {
-        let reps = cleaned(left ? set.repsLeft : set.repsRight)
-        if let reps { return reps }
-        return repsPlaceholderLabel(cleaned(left ? set.placeholderRepsLeft : set.placeholderRepsRight) ?? cleaned(set.placeholderReps))
-            ?? cleaned(set.reps)
-    }
-
     private func repsPlaceholderLabel(_ placeholder: String?) -> String? {
         guard let placeholder else { return nil }
         if let context = RepsFieldPlaceholder(rawValue: placeholder) {
@@ -2884,14 +2852,6 @@ private struct WorkoutLiveActivityCard: View {
         if context.item.weightType == "smith_double" { return "\(weight) lb each + Smith" }
         if context.item.weightType == "bar_double" { return "\(weight) lb each + bar" }
         return context.item.weightType == "double" ? "\(weight) lb each" : "\(weight) lb"
-    }
-
-    private func effortLabel(for set: WorkoutSet) -> String? {
-        let effort = [
-            cleaned(set.rpe).map { "RPE \($0)" },
-            cleaned(set.rir).map { "RIR \($0)" },
-        ].compactMap { $0 }.joined(separator: " · ")
-        return effort.isEmpty ? nil : effort
     }
 
     private func weightTypeLabel(_ type: String?) -> String {

@@ -840,18 +840,11 @@ h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
   gap: 8px;
   min-width: 0;
 }
-.program-upcoming-grip {
-  flex: 0 0 auto;
-  color: var(--text-muted);
-}
 .program-upcoming-actions {
   display: flex;
   align-items: center;
   flex: 0 0 auto;
   gap: 8px;
-}
-.program-remove-rest {
-  color: var(--danger);
 }
 .program-upcoming-day strong,
 .program-upcoming-day span {
@@ -1042,39 +1035,6 @@ h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
 .program-schedule-empty {
   color: var(--text-muted);
   font-size: 13px;
-}
-.program-schedule-options {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 6px;
-  min-width: 0;
-}
-.program-schedule-option {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  margin: 0;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
-.program-schedule-option input {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
-  accent-color: var(--accent);
-}
-.program-schedule-option span {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .progression-grid {
   display: grid;
@@ -2916,12 +2876,6 @@ input:focus, select:focus, textarea:focus {
   text-overflow: ellipsis;
 }
 
-.user-meta {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
 /* Dropdown Menu */
 .user-dropdown {
   position: absolute;
@@ -3648,7 +3602,6 @@ input:focus, select:focus, textarea:focus {
 .gym-editor label { display: grid; gap: 6px; }
 .gym-editor input, .gym-editor textarea, .gym-editor select, .gym-search { width: 100%; }
 .gym-equipment-editor { border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: grid; gap: 12px; }
-.gym-quick-add { display: flex; flex-wrap: wrap; gap: 8px; }
 .gym-brief { width: 100%; min-height: 320px; margin-top: 16px; font-size: 13px; line-height: 1.6; }
 .equipment-alternatives { border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 18px; }
 .equipment-alternatives .checkbox-row { margin-top: 10px; }
