@@ -88,23 +88,6 @@ struct SecondaryButtonStyle: ButtonStyle {
     }
 }
 
-struct DangerButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(Theme.danger)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .background(Theme.surface)
-            .overlay(
-                RoundedRectangle(cornerRadius: Theme.radius, style: .continuous)
-                    .stroke(Theme.danger, lineWidth: 1)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-    }
-}
-
 struct KeyboardDoneToolbar: View {
     let action: () -> Void
 

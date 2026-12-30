@@ -72,19 +72,6 @@ final class WorkoutStore: ObservableObject {
         AppConfiguration.allowsLocalFallback && (auth.isDemoMode || api == nil)
     }
 
-    var syncStatusText: String {
-        if usesLocalData { return "Local demo data" }
-        if isUsingOfflineSnapshot { return "Offline data" }
-        if pendingConflictCount > 0 {
-            return "\(pendingConflictCount) sync \(pendingConflictCount == 1 ? "conflict" : "conflicts")"
-        }
-        if pendingSyncCount > 0 {
-            if isSyncingPending { return "Syncing \(pendingSyncCount) pending" }
-            return "\(pendingSyncCount) pending \(pendingSyncCount == 1 ? "change" : "changes")"
-        }
-        return "Cloud sync"
-    }
-
     var syncDetailText: String? {
         if hasLegacyRecoveryWork {
             return "Older offline changes are preserved on this device. Open Offline Recovery to verify their original account; do not remove the app."

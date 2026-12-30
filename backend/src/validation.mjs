@@ -107,13 +107,6 @@ function idArray(value, label) {
   return value.map((item, index) => validateId(item, `${label}[${index}]`));
 }
 
-function weekdayValue(value, label) {
-  if (!Number.isInteger(value) || value < 0 || value > 6) {
-    fail(`${label} must be an integer between 0 and 6`);
-  }
-  return value;
-}
-
 function optionalRevision(value, label) {
   if (value === undefined || value === null) return undefined;
   if (!Number.isInteger(value) || value < 0 || value > Number.MAX_SAFE_INTEGER) {
