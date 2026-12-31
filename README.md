@@ -52,7 +52,8 @@ ios/
   WorkoutPlanner/       native SwiftUI app
 .github/workflows/
   release.yml           standard release-tools template: verify → server release + TestFlight
-  verify.yml            web/backend lint, tests, build, audits, Docker context and version checks
+  verify.yml            web/backend lint, tests, build, audits, Docker context and version checks;
+                        iPhone checks (ios/Tests/run.sh, app build) on pull requests that can affect the app
   testflight.yml        signed iOS upload via release-tools/ios actions (called by release.yml)
 ```
 
