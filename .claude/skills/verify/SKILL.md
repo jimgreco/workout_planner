@@ -17,6 +17,7 @@ After touching set or RIR models on iOS, also run the native model check:
 ```bash
 swiftc ios/WorkoutPlanner/Support/Models.swift ios/Tests/WorkoutSetRIRCheck.swift -o /tmp/repmixburn-rir-check && /tmp/repmixburn-rir-check
 ```
+On a Mac, `ios/Tests/run.sh` runs every native check in `ios/Tests` except the Live Activity one, which needs a simulator UDID as its argument.
 
 
 ## 2. Run it
