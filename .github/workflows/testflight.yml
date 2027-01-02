@@ -24,7 +24,7 @@ jobs:
     - uses: actions/setup-node@v5
       with:
         node-version: 22
-    - uses: jimgreco/release-tools/ios/prepare@bfd9d14bb12907b74bceaa28b7c0382fb3549ea6
+    - uses: jimgreco/release-tools/ios/prepare@17c094978c588c82c4cf2340d6e5477ea000ee7b
       with:
         policy: .github/scripts/release-policy.json
         xcode-candidates: /Applications/Xcode.app
@@ -56,12 +56,12 @@ jobs:
         /usr/libexec/PlistBuddy -c "Set :CFBundleURLTypes:0:CFBundleURLSchemes:0 $GOOGLE_IOS_REVERSED_CLIENT_ID" "$PLIST"
         /usr/libexec/PlistBuddy -c "Delete :ITSAppUsesNonExemptEncryption" "$PLIST" 2>/dev/null || true
         /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST"
-    - uses: jimgreco/release-tools/ios/upload@bfd9d14bb12907b74bceaa28b7c0382fb3549ea6
+    - uses: jimgreco/release-tools/ios/upload@17c094978c588c82c4cf2340d6e5477ea000ee7b
       with:
         project: ios/WorkoutPlanner.xcodeproj
         scheme: WorkoutPlanner
         extra-build-settings: |
           IOS_PROFILE_NAME=@PROFILE_UUID:app@
           IOS_LIVE_ACTIVITY_PROFILE_NAME=@PROFILE_UUID:extension@
-    - uses: jimgreco/release-tools/ios/cleanup@bfd9d14bb12907b74bceaa28b7c0382fb3549ea6
+    - uses: jimgreco/release-tools/ios/cleanup@17c094978c588c82c4cf2340d6e5477ea000ee7b
       if: always()
